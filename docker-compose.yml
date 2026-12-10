@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: shopapi-postgres
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shop_secret
+      POSTGRES_DB: shopdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
