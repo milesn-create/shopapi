@@ -9,11 +9,14 @@ import (
 )
 
 const (
-	addAddressQuery = "INSERT INTO address(id, country, city, street) VALUES($1, $2, $3, $4)"
+	addAddressQuery    = `INSERT INTO address(id, country, city, street) VALUES($1, $2, $3, $4)`
+	updateAddressQuery = `UPDATE address SET country = $1, city = $2, street = $3
+							WHERE id = $4`
 )
 
 type AddressRepository interface {
 	Create(ctx context.Context, address model.AddressDAO) error
+	Update(ctx context.Context, address model.AddressDAO) error
 }
 type addressRepository struct {
 	pool *pgxpool.Pool
@@ -26,6 +29,16 @@ func (r *addressRepository) Create(ctx context.Context, address model.AddressDAO
 	_, err := r.pool.Exec(ctx, addAddressQuery, address.ID, address.Country, address.City, address.Street)
 	if err != nil {
 		return fmt.Errorf("create address: %w", err)
+	}
+	return nil
+}
+func (r *addressRepository) Update(ctx context.Context, address model.AddressDAO) error {
+	tag, err := r.pool.Exec(ctx, updateAddressQuery, address.Country, address.City, address.Street, address.ID)
+	if err != nil {
+		return fmt.Errorf("update address: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("update address: %w", ErrNotFound)
 	}
 	return nil
 }
