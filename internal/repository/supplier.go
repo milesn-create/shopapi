@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/milesn-create/shopapi/internal/model"
 )
@@ -20,7 +21,7 @@ const (
 					WHERE id = $1`
 	getAllSuppliersQuery = `SELECT id, name, address_id, phone_number
 					   FROM supplier`
-	deleteSuppliersByIDQuery = `DELETE FROM supplier WHERE id = $1`
+	deleteSupplierByIDQuery = `DELETE FROM supplier WHERE id = $1`
 )
 
 type SupplierRepository interface {
@@ -73,8 +74,12 @@ func (r *supplierRepository) GetAll(ctx context.Context) ([]model.SupplierDAO, e
 	return suppliers, nil
 }
 func (r *supplierRepository) DeleteByID(ctx context.Context, id uuid.UUID) error {
-	tag, err := r.pool.Exec(ctx, deleteSuppliersByIDQuery, id)
+	tag, err := r.pool.Exec(ctx, deleteSupplierByIDQuery, id)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+			return fmt.Errorf("delete supplier by id: %w", ErrInUse)
+		}
 		return fmt.Errorf("delete supplier by id: %w", err)
 	}
 	if tag.RowsAffected() == 0 {
