@@ -15,14 +15,17 @@ import (
 const (
 	createSupplierQuery = `INSERT INTO supplier(id, name, address_id, phone_number)
 						   VALUES($1, $2, $3, $4)`
-	getSupplierByIDQuery = `SELECT id, name,address_id, phone_number
+	getSupplierByIDQuery = `SELECT id, name, address_id, phone_number
 					FROM supplier
 					WHERE id = $1`
+	getAllSuppliersQuery = `SELECT id, name, address_id, phone_number
+					   FROM supplier`
 )
 
 type SupplierRepository interface {
 	Create(ctx context.Context, supplier model.SupplierDAO) error
 	GetByID(ctx context.Context, id uuid.UUID) (model.SupplierDAO, error)
+	GetAll(ctx context.Context) ([]model.SupplierDAO, error)
 }
 type supplierRepository struct {
 	pool *pgxpool.Pool
@@ -52,4 +55,18 @@ func (r *supplierRepository) GetByID(ctx context.Context, id uuid.UUID) (model.S
 		return model.SupplierDAO{}, fmt.Errorf("get supplier by id: %w", err)
 	}
 	return supplier, nil
+}
+func (r *supplierRepository) GetAll(ctx context.Context) ([]model.SupplierDAO, error) {
+	rows, err := r.pool.Query(ctx, getAllSuppliersQuery)
+	if err != nil {
+		return []model.SupplierDAO{}, fmt.Errorf("get all suppliers: %w", err)
+	}
+	suppliers, err := pgx.CollectRows(rows, pgx.RowToStructByName[model.SupplierDAO])
+	if err != nil {
+		return []model.SupplierDAO{}, fmt.Errorf("get all suppliers: %w", err)
+	}
+	if suppliers == nil {
+		return []model.SupplierDAO{}, nil
+	}
+	return suppliers, nil
 }
