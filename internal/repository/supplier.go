@@ -20,12 +20,14 @@ const (
 					WHERE id = $1`
 	getAllSuppliersQuery = `SELECT id, name, address_id, phone_number
 					   FROM supplier`
+	deleteSuppliersByIDQuery = `DELETE FROM supplier WHERE id = $1`
 )
 
 type SupplierRepository interface {
 	Create(ctx context.Context, supplier model.SupplierDAO) error
 	GetByID(ctx context.Context, id uuid.UUID) (model.SupplierDAO, error)
 	GetAll(ctx context.Context) ([]model.SupplierDAO, error)
+	DeleteByID(ctx context.Context, id uuid.UUID) error
 }
 type supplierRepository struct {
 	pool *pgxpool.Pool
@@ -69,4 +71,14 @@ func (r *supplierRepository) GetAll(ctx context.Context) ([]model.SupplierDAO, e
 		return []model.SupplierDAO{}, nil
 	}
 	return suppliers, nil
+}
+func (r *supplierRepository) DeleteByID(ctx context.Context, id uuid.UUID) error {
+	tag, err := r.pool.Exec(ctx, deleteSuppliersByIDQuery, id)
+	if err != nil {
+		return fmt.Errorf("delete supplier by id: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("delete supplier by id: %w", ErrNotFound)
+	}
+	return nil
 }
