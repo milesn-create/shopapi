@@ -44,6 +44,10 @@ func NewProductRepository(pool *pgxpool.Pool) ProductRepository {
 func (r *productRepository) Create(ctx context.Context, product model.ProductDAO) error {
 	_, err := r.pool.Exec(ctx, createProductQuery, product.ID, product.Name, product.Category, product.Price, product.AvailableStock, product.LastUpdateDate, product.SupplierID, product.ImageID)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
+			return fmt.Errorf("create product: %w", ErrInvalidReference)
+		}
 		return fmt.Errorf("create product: %w", err)
 	}
 	return nil
