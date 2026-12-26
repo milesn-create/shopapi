@@ -25,7 +25,7 @@ const (
 )
 
 type SupplierRepository interface {
-	Create(ctx context.Context, supplier model.SupplierDAO) error
+	Create(ctx context.Context, supplier model.SupplierDAO, address model.AddressDAO) error
 	GetByID(ctx context.Context, id uuid.UUID) (model.SupplierDAO, error)
 	GetAll(ctx context.Context) ([]model.SupplierDAO, error)
 	DeleteByID(ctx context.Context, id uuid.UUID) error
@@ -37,13 +37,26 @@ type supplierRepository struct {
 func NewSupplierRepository(pool *pgxpool.Pool) SupplierRepository {
 	return &supplierRepository{pool: pool}
 }
-func (r *supplierRepository) Create(ctx context.Context, supplier model.SupplierDAO) error {
-	_, err := r.pool.Exec(ctx, createSupplierQuery, supplier.ID, supplier.Name, supplier.AddressID, supplier.PhoneNumber)
+func (r *supplierRepository) Create(ctx context.Context, supplier model.SupplierDAO, address model.AddressDAO) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("create supplier: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	_, err = tx.Exec(ctx, addAddressQuery, address.ID, address.Country, address.City, address.Street)
+	if err != nil {
+		return fmt.Errorf("create supplier: %w", err)
+	}
+	_, err = tx.Exec(ctx, createSupplierQuery, supplier.ID, supplier.Name, supplier.AddressID, supplier.PhoneNumber)
+	if err != nil {
+		return fmt.Errorf("create supplier: %w", err)
+
+	}
+	err = tx.Commit(ctx)
 	if err != nil {
 		return fmt.Errorf("create supplier: %w", err)
 	}
 	return nil
-
 }
 func (r *supplierRepository) GetByID(ctx context.Context, id uuid.UUID) (model.SupplierDAO, error) {
 	rows, err := r.pool.Query(ctx, getSupplierByIDQuery, id)
