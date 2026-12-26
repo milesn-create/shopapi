@@ -29,7 +29,7 @@ const (
 )
 
 type ClientRepository interface {
-	Create(ctx context.Context, client model.ClientDAO) error
+	Create(ctx context.Context, client model.ClientDAO, address model.AddressDAO) error
 	GetByID(ctx context.Context, id uuid.UUID) (model.ClientDAO, error)
 	GetByNameAndSurname(ctx context.Context, name, surname string) ([]model.ClientDAO, error)
 	DeleteByID(ctx context.Context, id uuid.UUID) error
@@ -42,8 +42,21 @@ type clientRepository struct {
 func NewClientRepository(pool *pgxpool.Pool) ClientRepository {
 	return &clientRepository{pool: pool}
 }
-func (r *clientRepository) Create(ctx context.Context, client model.ClientDAO) error {
-	_, err := r.pool.Exec(ctx, createClientQuery, client.ID, client.Name, client.Surname, client.Birthday, client.Gender, client.RegistrationDate, client.AddressID)
+func (r *clientRepository) Create(ctx context.Context, client model.ClientDAO, address model.AddressDAO) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("create client: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	_, err = tx.Exec(ctx, addAddressQuery, address.ID, address.Country, address.City, address.Street)
+	if err != nil {
+		return fmt.Errorf("create client: %w", err)
+	}
+	_, err = tx.Exec(ctx, createClientQuery, client.ID, client.Name, client.Surname, client.Birthday, client.Gender, client.RegistrationDate, client.AddressID)
+	if err != nil {
+		return fmt.Errorf("create client: %w", err)
+	}
+	err = tx.Commit(ctx)
 	if err != nil {
 		return fmt.Errorf("create client: %w", err)
 	}
