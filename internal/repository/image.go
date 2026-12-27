@@ -23,10 +23,11 @@ const (
 						   	    WHERE product.id = $1`
 	updateImageQuery     = `UPDATE images SET image = $1 WHERE id = $2`
 	deleteImageByIDQuery = `DELETE FROM images WHERE id = $1`
+	setProductImageQuery = `UPDATE product SET image_id = $1 WHERE id = $2`
 )
 
 type ImageRepository interface {
-	Create(ctx context.Context, image model.ImageDAO) error
+	Create(ctx context.Context, image model.ImageDAO, productID uuid.UUID) error
 	GetByID(ctx context.Context, id uuid.UUID) (model.ImageDAO, error)
 	GetByProductID(ctx context.Context, productID uuid.UUID) (model.ImageDAO, error)
 	Update(ctx context.Context, image model.ImageDAO) error
@@ -39,8 +40,24 @@ type imageRepository struct {
 func NewImageRepository(pool *pgxpool.Pool) ImageRepository {
 	return &imageRepository{pool: pool}
 }
-func (r *imageRepository) Create(ctx context.Context, image model.ImageDAO) error {
-	_, err := r.pool.Exec(ctx, createImageQuery, image.ID, image.Data)
+func (r *imageRepository) Create(ctx context.Context, image model.ImageDAO, productID uuid.UUID) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("create image: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	_, err = tx.Exec(ctx, createImageQuery, image.ID, image.Data)
+	if err != nil {
+		return fmt.Errorf("create image: %w", err)
+	}
+	tag, err := tx.Exec(ctx, setProductImageQuery, image.ID, productID)
+	if err != nil {
+		return fmt.Errorf("create image: %w", err)
+	}
+	if tag.RowsAffected() == 0 {
+		return fmt.Errorf("create image: %w", ErrNotFound)
+	}
+	err = tx.Commit(ctx)
 	if err != nil {
 		return fmt.Errorf("create image: %w", err)
 	}
