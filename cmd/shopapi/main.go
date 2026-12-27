@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -31,5 +32,13 @@ func run() error {
 	r.Use(middleware.Logger, middleware.Recoverer)
 	r.Route("/api/v1/", func(r chi.Router) {
 	})
-	return fmt.Errorf("listen and serve: %w", http.ListenAndServe(":"+cfg.AppPort, r))
+	srv := &http.Server{
+		Addr:              ":" + cfg.AppPort,
+		Handler:           r,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+	return fmt.Errorf("listen and serve: %w", srv.ListenAndServe())
 }
