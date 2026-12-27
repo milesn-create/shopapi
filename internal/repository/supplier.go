@@ -21,7 +21,7 @@ const (
 					WHERE id = $1`
 	getAllSuppliersQuery = `SELECT id, name, address_id, phone_number
 					   FROM supplier`
-	deleteSupplierByIDQuery = `DELETE FROM supplier WHERE id = $1`
+	deleteSupplierByIDQuery = `DELETE FROM supplier WHERE id = $1 RETURNING address_id`
 )
 
 type SupplierRepository interface {
@@ -87,16 +87,30 @@ func (r *supplierRepository) GetAll(ctx context.Context) ([]model.SupplierDAO, e
 	return suppliers, nil
 }
 func (r *supplierRepository) DeleteByID(ctx context.Context, id uuid.UUID) error {
-	tag, err := r.pool.Exec(ctx, deleteSupplierByIDQuery, id)
+	tx, err := r.pool.Begin(ctx)
 	if err != nil {
+		return fmt.Errorf("delete supplier by id: %w", err)
+	}
+	defer tx.Rollback(ctx)
+	var addressID uuid.UUID
+	err = tx.QueryRow(ctx, deleteSupplierByIDQuery, id).Scan(&addressID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("delete supplier by id: %w", ErrNotFound)
+		}
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23503" {
 			return fmt.Errorf("delete supplier by id: %w", ErrInUse)
 		}
 		return fmt.Errorf("delete supplier by id: %w", err)
 	}
-	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("delete supplier by id: %w", ErrNotFound)
+	_, err = tx.Exec(ctx, deleteAddressByIDQuery, addressID)
+	if err != nil {
+		return fmt.Errorf("delete supplier by id: %w", err)
+	}
+	err = tx.Commit(ctx)
+	if err != nil {
+		return fmt.Errorf("delete supplier by id: %w", err)
 	}
 	return nil
 }
