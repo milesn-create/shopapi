@@ -18,6 +18,7 @@ const (
 	getAddressByIDQuery = `SELECT id ,country, city, street
 						   FROM address
 						   WHERE id = $1`
+	deleteAddressByIDQuery = `DELETE FROM address WHERE id = $1`
 )
 
 type AddressRepository interface {

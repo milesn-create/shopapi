@@ -20,7 +20,7 @@ const (
 	getClientsByNameAndSurnameQuery = `SELECT id, client_name, client_surname, birthday, gender, registration_date, address_id
 									  FROM client 
 									  WHERE client_name = $1 AND client_surname = $2`
-	deleteClientByIDQuery = `DELETE FROM client WHERE id =$1`
+	deleteClientByIDQuery = `DELETE FROM client WHERE id =$1 RETURNING address_id`
 	getAllClientsQuery    = `SELECT id, client_name, client_surname, birthday, gender, registration_date, address_id
 					      FROM client
 						  ORDER BY registration_date, id
@@ -91,12 +91,26 @@ func (r *clientRepository) GetByNameAndSurname(ctx context.Context, name, surnam
 	return clients, nil
 }
 func (r *clientRepository) DeleteByID(ctx context.Context, id uuid.UUID) error {
-	tag, err := r.pool.Exec(ctx, deleteClientByIDQuery, id)
+	tx, err := r.pool.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("delete client by id: %w", err)
 	}
-	if tag.RowsAffected() == 0 {
-		return fmt.Errorf("delete client by id: %w", ErrNotFound)
+	defer tx.Rollback(ctx)
+	var addressID uuid.UUID
+	err = tx.QueryRow(ctx, deleteClientByIDQuery, id).Scan(&addressID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return fmt.Errorf("delete client by id: %w", ErrNotFound)
+		}
+		return fmt.Errorf("delete client by id: %w", err)
+	}
+	_, err = tx.Exec(ctx, deleteAddressByIDQuery, addressID)
+	if err != nil {
+		return fmt.Errorf("delete client by id: %w", err)
+	}
+	err = tx.Commit(ctx)
+	if err != nil {
+		return fmt.Errorf("delete client by id: %w", err)
 	}
 	return nil
 }
