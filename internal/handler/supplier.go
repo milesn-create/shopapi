@@ -83,3 +83,25 @@ func (h *SupplierHandler) Create(w http.ResponseWriter, r *http.Request) {
 		slog.Error("create supplier", "error", err)
 	}
 }
+func (h *SupplierHandler) DeleteByID(w http.ResponseWriter, r *http.Request) {
+	id, err := uuid.Parse(chi.URLParam(r, "id"))
+	if err != nil {
+		http.Error(w, "invalid id", http.StatusBadRequest)
+		return
+	}
+	err = h.serv.DeleteByID(r.Context(), id)
+	if err != nil {
+		if errors.Is(err, repository.ErrNotFound) {
+			http.Error(w, "supplier not found", http.StatusNotFound)
+			return
+		}
+		if errors.Is(err, repository.ErrInUse) {
+			http.Error(w, "supplier in use", http.StatusConflict)
+			return
+		}
+		slog.Error("delete supplier by id", "error", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

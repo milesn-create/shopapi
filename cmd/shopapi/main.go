@@ -47,6 +47,7 @@ func run() error {
 		r.Get("/suppliers", handlerSupplier.GetAll)
 		r.Get("/suppliers/{id}", handlerSupplier.GetByID)
 		r.Post("/suppliers", handlerSupplier.Create)
+		r.Delete("/suppliers/{id}", handlerSupplier.DeleteByID)
 	})
 	srv := &http.Server{
 		Addr:              ":" + cfg.AppPort,
