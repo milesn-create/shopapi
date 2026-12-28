@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -17,8 +17,10 @@ import (
 )
 
 func main() {
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 	if err := run(); err != nil {
-		log.Fatal(err)
+		slog.Error("app stopped", "error", err)
+		os.Exit(1)
 	}
 }
 func run() error {
@@ -46,6 +48,7 @@ func run() error {
 		IdleTimeout:       60 * time.Second,
 	}
 	errCh := make(chan error, 1)
+	slog.Info("starting server", "addr", srv.Addr)
 	go func() {
 		errCh <- srv.ListenAndServe()
 	}()
@@ -53,6 +56,7 @@ func run() error {
 	case err := <-errCh:
 		return fmt.Errorf("listen and serve: %w", err)
 	case <-ctx.Done():
+		slog.Info("shutting down server", "addr", srv.Addr)
 		stop()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
