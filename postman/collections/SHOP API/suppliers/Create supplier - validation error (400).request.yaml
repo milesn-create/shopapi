@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/suppliers
+method: POST
+body:
+  type: json
+  content: "{}"
+order: 4426

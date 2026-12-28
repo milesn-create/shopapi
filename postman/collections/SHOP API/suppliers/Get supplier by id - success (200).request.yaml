@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/suppliers/f172aa24-e287-4630-93ca-8af2965836f5
+method: GET
+order: 3891

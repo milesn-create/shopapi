@@ -1,0 +1,4 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/suppliers/6d53b3a6-b0e1-4fe4-a679-fb11fab0478c
+method: DELETE
+order: 7000
