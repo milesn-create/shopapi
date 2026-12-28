@@ -46,6 +46,7 @@ func run() error {
 	r.Route("/api/v1/", func(r chi.Router) {
 		r.Get("/suppliers", handlerSupplier.GetAll)
 		r.Get("/suppliers/{id}", handlerSupplier.GetByID)
+		r.Post("/suppliers", handlerSupplier.Create)
 	})
 	srv := &http.Server{
 		Addr:              ":" + cfg.AppPort,

@@ -6,19 +6,22 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/google/uuid"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/milesn-create/shopapi/internal/model"
 	"github.com/milesn-create/shopapi/internal/repository"
 	"github.com/milesn-create/shopapi/internal/service"
 )
 
 type SupplierHandler struct {
-	serv service.SupplierService
+	serv     service.SupplierService
+	validate *validator.Validate
 }
 
 func NewSupplierHandler(serv service.SupplierService) *SupplierHandler {
-	return &SupplierHandler{serv: serv}
+	return &SupplierHandler{serv: serv, validate: validator.New(validator.WithRequiredStructEnabled())}
 }
 func (h *SupplierHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 	suppliers, err := h.serv.GetAll(r.Context())
@@ -53,5 +56,30 @@ func (h *SupplierHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	err = json.NewEncoder(w).Encode(supplier)
 	if err != nil {
 		slog.Error("get supplier by id", "error", err)
+	}
+}
+func (h *SupplierHandler) Create(w http.ResponseWriter, r *http.Request) {
+	var dto model.SupplierDTO
+	err := json.NewDecoder(r.Body).Decode(&dto)
+	if err != nil {
+		http.Error(w, "invalid json", http.StatusBadRequest)
+		return
+	}
+	err = h.validate.Struct(dto)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	supplier, err := h.serv.Create(r.Context(), dto)
+	if err != nil {
+		slog.Error("create supplier", "error", err)
+		http.Error(w, "internal server error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	err = json.NewEncoder(w).Encode(supplier)
+	if err != nil {
+		slog.Error("create supplier", "error", err)
 	}
 }
