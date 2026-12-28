@@ -5,6 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -19,11 +22,13 @@ func main() {
 	}
 }
 func run() error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
 	cfg, err := config.Load()
 	if err != nil {
 		return fmt.Errorf("load config: %w", err)
 	}
-	pool, err := repository.NewPool(context.Background(), cfg.DSN())
+	pool, err := repository.NewPool(ctx, cfg.DSN())
 	if err != nil {
 		return fmt.Errorf("connect to database: %w", err)
 	}
@@ -40,5 +45,21 @@ func run() error {
 		WriteTimeout:      15 * time.Second,
 		IdleTimeout:       60 * time.Second,
 	}
-	return fmt.Errorf("listen and serve: %w", srv.ListenAndServe())
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- srv.ListenAndServe()
+	}()
+	select {
+	case err := <-errCh:
+		return fmt.Errorf("listen and serve: %w", err)
+	case <-ctx.Done():
+		stop()
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		err = srv.Shutdown(shutdownCtx)
+		if err != nil {
+			return fmt.Errorf("shutdown server: %w", err)
+		}
+		return nil
+	}
 }
