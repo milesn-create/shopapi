@@ -1,0 +1,19 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/products
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "name": "Fridge",
+      "category": "Kitchen",
+      "price": "499.99",
+      "available_stock": 10,
+      "supplier_id": "{{supplier_id}}",
+      "image_id": "abc"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("status 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 8000

@@ -1,0 +1,14 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/products/00000000-0000-0000-0000-000000000000/stock
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "amount": 1
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test("status 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 18000

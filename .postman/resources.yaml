@@ -2,6 +2,8 @@
 workspace:
   id: b5331c2e-7773-4c47-9528-2c2ef8c2df4c
 
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
 cloudResources:
   collections:
     ../postman/collections/SHOP API: 51003ca9-15ef-4355-9c98-0494bb96ed19

@@ -1,2 +1,8 @@
 name: Globals
-values: []
+values:
+  - key: supplier_id
+    value: ''
+    enabled: true
+  - key: product_id
+    value: ''
+    enabled: true
