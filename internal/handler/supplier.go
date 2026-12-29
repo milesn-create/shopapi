@@ -116,7 +116,7 @@ func (h *SupplierHandler) UpdateAddress(w http.ResponseWriter, r *http.Request) 
 			http.Error(w, "supplier not found", http.StatusNotFound)
 			return
 		}
-		slog.Error("update address", "error", err)
+		slog.Error("update supplier address", "error", err)
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
