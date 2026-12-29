@@ -28,3 +28,7 @@ type ProductDTO struct {
 	SupplierID     string          `json:"supplier_id" validate:"required,uuid"`
 	ImageID        *string         `json:"image_id"`
 }
+
+type AmountDTO struct {
+	Amount int `json:"amount" validate:"required,gt=0"`
+}

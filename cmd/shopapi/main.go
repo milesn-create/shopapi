@@ -42,9 +42,14 @@ func run() error {
 	repositorySupplier := repository.NewSupplierRepository(pool)
 	serviceSupplier := service.NewSupplierService(repositoryAddress, repositorySupplier)
 	handlerSupplier := handler.NewSupplierHandler(serviceSupplier)
+
 	repositoryClient := repository.NewClientRepository(pool)
 	serviceClient := service.NewClientService(repositoryAddress, repositoryClient)
 	handlerClient := handler.NewClientHandler(serviceClient)
+
+	repositoryProduct := repository.NewProductRepository(pool)
+	serviceProduct := service.NewProductService(repositoryProduct)
+	handlerProduct := handler.NewProductHandler(serviceProduct)
 
 	r := chi.NewRouter()
 	r.Use(middleware.Logger, middleware.Recoverer)
@@ -54,11 +59,19 @@ func run() error {
 		r.Post("/suppliers", handlerSupplier.Create)
 		r.Delete("/suppliers/{id}", handlerSupplier.DeleteByID)
 		r.Patch("/suppliers/{id}/address", handlerSupplier.UpdateAddress)
+
 		r.Post("/clients", handlerClient.Create)
 		r.Delete("/clients/{id}", handlerClient.DeleteByID)
 		r.Patch("/clients/{id}/address", handlerClient.UpdateAddress)
 		r.Get("/clients", handlerClient.GetAll)
 		r.Get("/clients/search", handlerClient.GetByNameAndSurname)
+
+		r.Post("/products", handlerProduct.Create)
+		r.Get("/products/{id}", handlerProduct.GetByID)
+		r.Delete("/products/{id}", handlerProduct.DeleteByID)
+		r.Patch("/products/{id}/stock", handlerProduct.DecreaseStock)
+		r.Get("/products", handlerProduct.GetAvailable)
+
 	})
 	srv := &http.Server{
 		Addr:              ":" + cfg.AppPort,
