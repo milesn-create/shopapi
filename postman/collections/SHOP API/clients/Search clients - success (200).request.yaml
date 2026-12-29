@@ -1,0 +1,7 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/clients/search?name=Anna&surname=Ozola
+method: GET
+queryParams:
+  name: Anna
+  surname: Ozola
+order: 8000

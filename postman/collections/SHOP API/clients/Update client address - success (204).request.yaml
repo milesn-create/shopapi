@@ -1,0 +1,12 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/clients/54c42d42-fdc6-4458-a473-c05008a11ebb/address
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "country": "Latvia",
+      "city": "Riga",
+      "street": "Terbatas 5"
+    }
+order: 11000

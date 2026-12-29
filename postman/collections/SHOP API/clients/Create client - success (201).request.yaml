@@ -1,0 +1,18 @@
+$kind: http-request
+url: http://localhost:8080/api/v1/clients
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "client_name": "Anna",
+      "client_surname": "Ozola",
+      "birthday": "1995-04-12",
+      "gender": "female",
+      "address": {
+        "country": "Latvia",
+        "city": "Riga",
+        "street": "Brivibas 1"
+      }
+    }
+order: 1000
