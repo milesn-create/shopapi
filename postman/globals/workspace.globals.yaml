@@ -6,3 +6,6 @@ values:
   - key: product_id
     value: ''
     enabled: true
+  - key: client_id
+    value: ''
+    enabled: true
