@@ -1,12 +1,8 @@
 $kind: http-request
-url: http://localhost:8080/api/v1/clients/abs
+url: http://localhost:8080/api/v1/clients/{{client_id}}
 method: DELETE
-body:
-  type: json
-  content: |-
-    {
-      "country": "Latvia",
-      "city": "Riga",
-      "street": "Terbatas 5"
-    }
-order: 15000
+scripts:
+  - type: afterResponse
+    code: pm.test("status 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 19000

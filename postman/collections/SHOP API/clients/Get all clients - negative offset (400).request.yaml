@@ -3,4 +3,8 @@ url: http://localhost:8080/api/v1/clients?offset=-1
 method: GET
 queryParams:
   offset: "-1"
-order: 7000
+scripts:
+  - type: afterResponse
+    code: pm.test("status 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 9000

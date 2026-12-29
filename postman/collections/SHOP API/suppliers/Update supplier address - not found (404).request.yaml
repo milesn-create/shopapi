@@ -9,4 +9,8 @@ body:
       "city": "Riga",
       "street": "Terbatas 5"
     }
-order: 9102
+scripts:
+  - type: afterResponse
+    code: pm.test("status 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 12000

@@ -1,6 +1,10 @@
 $kind: http-request
-url: http://localhost:8080/api/v1/clients?limit=abs
+url: http://localhost:8080/api/v1/clients?limit=abc
 method: GET
 queryParams:
-  limit: abs
-order: 6000
+  limit: abc
+scripts:
+  - type: afterResponse
+    code: pm.test("status 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 8000

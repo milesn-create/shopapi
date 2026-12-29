@@ -1,5 +1,5 @@
 $kind: http-request
-url: http://localhost:8080/api/v1/clients/54c42d42-fdc6-4458-a473-c05008a11ebb/address
+url: http://localhost:8080/api/v1/clients/{{client_id}}/address
 method: PATCH
 body:
   type: json
@@ -9,4 +9,8 @@ body:
       "city": "Riga",
       "street": "Terbatas 5"
     }
-order: 11000
+scripts:
+  - type: afterResponse
+    code: pm.test("status 204", () => pm.response.to.have.status(204));
+    language: text/javascript
+order: 13000

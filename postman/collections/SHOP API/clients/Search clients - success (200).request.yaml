@@ -4,4 +4,8 @@ method: GET
 queryParams:
   name: Anna
   surname: Ozola
-order: 8000
+scripts:
+  - type: afterResponse
+    code: pm.test("status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 10000

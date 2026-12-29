@@ -1,8 +1,11 @@
 $kind: http-request
-url: http://localhost:8080/api/v1/suppliers/0b274f46-4a03-433b-8631-16e392a7f8eb/address
+url: http://localhost:8080/api/v1/suppliers/{{supplier_id}}/address
 method: PATCH
 body:
   type: json
-  content: |
-    {
-order: 9175
+  content: "{"
+scripts:
+  - type: afterResponse
+    code: pm.test("status 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 10000

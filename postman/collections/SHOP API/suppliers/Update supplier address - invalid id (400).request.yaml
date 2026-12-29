@@ -9,4 +9,8 @@ body:
       "city": "Riga",
       "street": "Terbatas 5"
     }
-order: 10000
+scripts:
+  - type: afterResponse
+    code: pm.test("status 400", () => pm.response.to.have.status(400));
+    language: text/javascript
+order: 9000

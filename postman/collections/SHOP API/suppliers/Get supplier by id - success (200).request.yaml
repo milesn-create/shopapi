@@ -1,4 +1,8 @@
 $kind: http-request
-url: http://localhost:8080/api/v1/suppliers/f172aa24-e287-4630-93ca-8af2965836f5
+url: http://localhost:8080/api/v1/suppliers/{{supplier_id}}
 method: GET
-order: 3891
+scripts:
+  - type: afterResponse
+    code: pm.test("status 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 5000

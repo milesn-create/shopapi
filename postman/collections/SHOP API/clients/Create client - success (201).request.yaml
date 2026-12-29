@@ -15,4 +15,12 @@ body:
         "street": "Brivibas 1"
       }
     }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("status 201", () => pm.response.to.have.status(201));
+      if (pm.response.code === 201) {
+          pm.globals.set("client_id", pm.response.json().id);
+      }
+    language: text/javascript
 order: 1000
