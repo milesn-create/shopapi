@@ -30,11 +30,8 @@ func (h *SupplierHandler) GetAll(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(suppliers)
-	if err != nil {
-		slog.Error("get all suppliers", "error", err)
-	}
+	writeJSON(w, http.StatusOK, suppliers)
+
 }
 func (h *SupplierHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
@@ -52,11 +49,7 @@ func (h *SupplierHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	err = json.NewEncoder(w).Encode(supplier)
-	if err != nil {
-		slog.Error("get supplier by id", "error", err)
-	}
+	writeJSON(w, http.StatusOK, supplier)
 }
 func (h *SupplierHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var dto model.SupplierDTO
@@ -76,12 +69,7 @@ func (h *SupplierHandler) Create(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal server error", http.StatusInternalServerError)
 		return
 	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusCreated)
-	err = json.NewEncoder(w).Encode(supplier)
-	if err != nil {
-		slog.Error("create supplier", "error", err)
-	}
+	writeJSON(w, http.StatusCreated, supplier)
 }
 func (h *SupplierHandler) DeleteByID(w http.ResponseWriter, r *http.Request) {
 	id, err := uuid.Parse(chi.URLParam(r, "id"))
